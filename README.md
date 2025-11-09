@@ -12,11 +12,17 @@ source $HOME/.wasmedge/env
 # 2. Install Rust target
 rustup target add wasm32-wasip1
 
-# 3. Build + download model
-make
+# 3. Build
+cargo build --target wasm32-wasip1 --release
+cp target/wasm32-wasip1/release/wasmedge-ggml-llama-embedding.wasm .
 
-# 4. Run
-make run
+# 4. Download model
+curl -LO https://huggingface.co/second-state/All-MiniLM-L6-v2-Embedding-GGUF/resolve/main/all-MiniLM-L6-v2-ggml-model-f16.gguf
+
+# 5. Run
+wasmedge --dir .:. \
+  --nn-preload default:GGML:AUTO:all-MiniLM-L6-v2-ggml-model-f16.gguf \
+  wasmedge-ggml-llama-embedding.wasm default
 ```
 
 ## What It Does
@@ -31,7 +37,9 @@ Converts natural language into 384-dimensional vectors for:
 
 ### Interactive Mode
 ```bash
-make run
+wasmedge --dir .:. \
+  --nn-preload default:GGML:AUTO:all-MiniLM-L6-v2-ggml-model-f16.gguf \
+  wasmedge-ggml-llama-embedding.wasm default
 ```
 
 ```
@@ -49,7 +57,6 @@ embd[2] = -0.03644151986
 
 ### Non-Interactive Mode
 ```bash
-source $HOME/.wasmedge/env
 wasmedge --dir .:. \
   --nn-preload default:GGML:AUTO:all-MiniLM-L6-v2-ggml-model-f16.gguf \
   wasmedge-ggml-llama-embedding.wasm default "Your text here"
@@ -63,17 +70,7 @@ export batch_size=512     # Batch size
 export threads=4          # CPU threads
 ```
 
-## Makefile Commands
-
-```bash
-make         # Build + download model
-make build   # Build WASM only
-make model   # Download model only
-make run     # Run application
-make clean   # Clean build artifacts
-```
-
-## Installation Steps
+## Installation
 
 ### Step 1: Install WasmEdge
 ```bash
@@ -96,26 +93,27 @@ wasmedge --version
 rustup target add wasm32-wasip1
 ```
 
-### Step 3: Build Project
+### Step 3: Build
 ```bash
-make
+cargo build --target wasm32-wasip1 --release
+cp target/wasm32-wasip1/release/wasmedge-ggml-llama-embedding.wasm .
 ```
 
-This will:
-- Install wasm32-wasip1 target if needed
-- Build the project (takes ~6 seconds)
-- Download the model (~44MB)
+Build time: ~6 seconds
+Output: `wasmedge-ggml-llama-embedding.wasm` (148KB)
 
-Output:
-```
-wasmedge-ggml-llama-embedding/
-├── all-MiniLM-L6-v2-ggml-model-f16.gguf  (44MB)
-├── wasmedge-ggml-llama-embedding.wasm     (148KB)
-```
-
-### Step 4: Run
+### Step 4: Download Model
 ```bash
-make run
+curl -LO https://huggingface.co/second-state/All-MiniLM-L6-v2-Embedding-GGUF/resolve/main/all-MiniLM-L6-v2-ggml-model-f16.gguf
+```
+
+Download size: ~44MB
+
+### Step 5: Run
+```bash
+wasmedge --dir .:. \
+  --nn-preload default:GGML:AUTO:all-MiniLM-L6-v2-ggml-model-f16.gguf \
+  wasmedge-ggml-llama-embedding.wasm default
 ```
 
 ## Project Structure
@@ -124,10 +122,11 @@ make run
 wasmedge-ggml-llama-embedding/
 ├── .gitignore
 ├── Cargo.toml
-├── Makefile
 ├── README.md
-└── src/
-    └── main.rs
+├── src/
+│   └── main.rs
+├── all-MiniLM-L6-v2-ggml-model-f16.gguf     (44MB, generated)
+└── wasmedge-ggml-llama-embedding.wasm        (148KB, generated)
 ```
 
 ## Architecture
@@ -202,6 +201,18 @@ Verify the plugin is installed:
 ```bash
 wasmedge --version
 # Should show: (plugin "wasi_nn") version X.X.X
+```
+
+## Clean Up
+
+Remove build artifacts:
+```bash
+rm -rf target Cargo.lock
+```
+
+Remove everything including model:
+```bash
+rm -rf target Cargo.lock wasmedge-ggml-llama-embedding.wasm all-MiniLM-L6-v2-ggml-model-f16.gguf
 ```
 
 ## Resources
