@@ -1,0 +1,14 @@
+# Build artifacts
+/target/
+Cargo.lock
+*.wasm
+
+# Model files
+*.gguf
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/

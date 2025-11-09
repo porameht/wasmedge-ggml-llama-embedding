@@ -1,0 +1,13 @@
+[package]
+name = "wasmedge-ggml-llama-embedding"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde_json = "1.0"
+wasmedge-wasi-nn = "0.7.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
