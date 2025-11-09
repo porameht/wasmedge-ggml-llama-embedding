@@ -3,9 +3,32 @@ name = "wasmedge-ggml-llama-embedding"
 version = "0.1.0"
 edition = "2021"
 
+# WASM binary
+[[bin]]
+name = "wasm-embedding"
+path = "src/wasm.rs"
+
+# HTTP Server binary
+[[bin]]
+name = "embedding-api-server"
+path = "src/server.rs"
+
 [dependencies]
+# WASM dependencies
 serde_json = "1.0"
-wasmedge-wasi-nn = "0.7.1"
+wasmedge-wasi-nn = { version = "0.7.1", optional = true }
+
+# Server dependencies
+warp = { version = "0.3", optional = true }
+tokio = { version = "1", features = ["full"], optional = true }
+serde = { version = "1.0", features = ["derive"], optional = true }
+anyhow = { version = "1.0", optional = true }
+wasmedge-sdk = { version = "0.13", optional = true }
+
+[features]
+default = ["server"]
+wasm = ["wasmedge-wasi-nn"]
+server = ["warp", "tokio", "serde", "anyhow", "wasmedge-sdk"]
 
 [profile.release]
 opt-level = 3
